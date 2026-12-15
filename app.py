@@ -68,7 +68,7 @@ ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "bmp"}
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "5"))
 TOKEN_MAX_AGE_SECONDS = int(os.getenv("OFFICER_TOKEN_TTL_SECONDS", "43200"))  # 12 hours
 
-FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
+FRONTEND_DIR = BASE_DIR
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
 
