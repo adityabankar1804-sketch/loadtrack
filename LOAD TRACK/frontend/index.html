@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOAD TRACK — Multi-Parameter Vehicle Overload & Modification Enforcement</title>
+    <!-- Google Fonts: Oswald for Highway Signage Headings, IBM Plex Mono for Data Readouts, Inter for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- TOP SYSTEM HEADER & NAVIGATION -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="brand-badge"><i class="fa-solid fa-truck-weight"></i></div>
+            <div>
+                <h1 class="brand-title">LOAD TRACK</h1>
+                <p class="brand-subtitle">TOLL-PLAZA MULTI-PARAMETER ENFORCEMENT</p>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="plaza-selector-box">
+                <i class="fa-solid fa-location-dot plaza-icon"></i>
+                <select id="plazaSelect" class="plaza-select" aria-label="Select Toll Plaza">
+                    <option value="Kharegaon Toll Plaza">Kharegaon Toll Plaza (NH-48)</option>
+                    <option value="Vashi Toll Naka">Vashi Toll Naka (Mumbai Entry)</option>
+                    <option value="Khed-Shivapur Toll Plaza">Khed-Shivapur Toll Plaza (Pune)</option>
+                    <option value="Gharota Toll Plaza">Gharota Toll Plaza (NH-44)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="/rto-app/" target="_blank" rel="noopener noreferrer"
+                class="btn btn-warning btn-sm rto-portal-link">
+                <i class="fa-solid fa-mobile-screen"></i> RTO OFFICER APP
+            </a>
+            <div class="status-indicator" id="systemStatusIndicator">
+                <span class="pulse-dot"></span>
+                <span class="status-text" id="systemStatusText">SYSTEM ONLINE</span>
+            </div>
+            <div class="system-clock" id="systemClock">--:--:--</div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS BAR -->
+    <nav class="nav-tabs-bar" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-tab="operatorTab">
+            <i class="fa-solid fa-camera"></i> TOLL OPERATOR SCAN
+        </button>
+        <button class="nav-tab" data-tab="liveDashboardTab">
+            <i class="fa-solid fa-table-cells"></i> TOLL GATE DASHBOARD
+        </button>
+        <button class="nav-tab" data-tab="rtoTab">
+            <i class="fa-solid fa-shield-halved"></i> RTO ENFORCEMENT REGISTRY
+        </button>
+        <button class="nav-tab" data-tab="vehiclesTab">
+            <i class="fa-solid fa-truck"></i> VEHICLE REGISTRY
+        </button>
+    </nav>
+
+    <!-- MAIN APP CONTENT -->
+    <main class="main-container">
+
+        <!-- ==================== TAB 1: TOLL OPERATOR SCAN ==================== -->
+        <section id="operatorTab" class="tab-content active">
+            <div class="operator-grid">
+
+                <!-- LEFT COLUMN: SCAN INPUT & WEIGHBRIDGE ENTRY -->
+                <div class="panel card-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-expand"></i> MULTI-SENSOR WEIGHBRIDGE ENTRY</h2>
+                        <span class="step-badge">STEP 1 & 2</span>
+                    </div>
+                    <div class="panel-body">
+
+                        <!-- SAMPLE IMAGE SELECTOR -->
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-images"></i> Quick Test: Pick Sample Truck Image</label>
+                            <div id="sampleGrid" class="sample-grid">
+                                <div class="sample-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading test
+                                    plates...</div>
+                            </div>
+                        </div>
+
+                        <div class="divider-text">OR UPLOAD CUSTOM IMAGE</div>
+
+                        <!-- FILE UPLOAD DROPZONE -->
+                        <div class="form-group">
+                            <div class="dropzone" id="dropzone">
+                                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/bmp"
+                                    class="file-input" aria-label="Upload license plate image">
+                                <div class="dropzone-content" id="dropzoneContent">
+                                    <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                                    <p class="dropzone-text">Drag &amp; drop plate image here, or <span>Browse</span>
+                                    </p>
+                                    <p class="dropzone-hint">Supports JPG, PNG, WEBP, BMP (Max 5MB)</p>
+                                </div>
+                                <div class="preview-box hidden" id="previewBox">
+                                    <img id="imagePreview" src="" alt="Plate Preview">
+                                    <button type="button" class="remove-img-btn" id="removeImgBtn"
+                                        title="Remove selected image"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WEIGHBRIDGE SCALE INPUT -->
+                        <div class="form-group">
+                            <label for="weightInput"><i class="fa-solid fa-scale-balanced"></i> Weighbridge Scale Sensor
+                                Input (kg)</label>
+                            <div class="weight-input-container">
+                                <input type="number" id="weightInput" class="weight-input"
+                                    placeholder="Enter scale weight (kg)" min="500" max="200000" required>
+                                <span class="unit-tag">KG</span>
+                                <button type="button" id="autoSimulateBtn" class="btn btn-secondary btn-sm"
+                                    title="Fill a sample weighbridge preset">
+                                    <i class="fa-solid fa-dice"></i> Sample Weight
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATION MODE SELECTOR -->
+                        <div class="form-group">
+                            <label for="simModeSelect"><i class="fa-solid fa-sliders"></i> Auxiliary Sensor Mode</label>
+                            <select id="simModeSelect" class="filter-select full-width-input">
+                                <option value="normal">Normal Dynamic Sensors (Standard Tolerance)</option>
+                                <option value="modification">Simulate Body Modification (Height/Axle/Length violation)
+                                </option>
+                                <option value="overload">Simulate Overload Auxiliary Profile</option>
+                                <option value="underload">Simulate Compliant Auxiliary Profile</option>
+                            </select>
+                        </div>
+
+                        <!-- MANUAL PLATE FALLBACK -->
+                        <div class="form-group">
+                            <label for="manualPlateInput"><i class="fa-solid fa-keyboard"></i> Manual License Plate
+                                Fallback (Optional)</label>
+                            <input type="text" id="manualPlateInput" class="text-input mono-font"
+                                placeholder="e.g. MH 20 BT 4471" maxlength="20">
+                        </div>
+
+                        <!-- SCAN ACTION BUTTON -->
+                        <button id="scanBtn" type="button" class="btn btn-primary btn-block btn-lg">
+                            <i class="fa-solid fa-bolt"></i> SCAN VEHICLE &amp; PROCESS SENSORS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: LIVE SCAN RESULT DISPLAY -->
+                <div class="panel card-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-circle-check"></i> LIVE SCAN AUDIT RESULT</h2>
+                        <span id="resultBadge" class="badge badge-neutral">AWAITING SCAN</span>
+                    </div>
+                    <div class="panel-body">
+
+                        <div id="emptyResultState" class="empty-state">
+                            <i class="fa-solid fa-radar empty-icon"></i>
+                            <h3>No Active Vehicle Scanned</h3>
+                            <p>Select a sample plate or upload a plate photo, enter the weighbridge reading, and click
+                                "Scan Vehicle" to run OCR, RTO database matching, sensor evaluation, and composite load
+                                classification.</p>
+                        </div>
+
+                        <div id="unregisteredPrompt" class="unregistered-alert hidden">
+                            <div class="unregistered-alert-text">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <div>
+                                    <strong id="unregisteredTitle">Vehicle Not Registered</strong>
+                                    <p id="unregisteredDesc"></p>
+                                </div>
+                            </div>
+                            <button type="button" id="registerDetectedBtn" class="btn btn-warning btn-sm">
+                                <i class="fa-solid fa-plus"></i> Register Vehicle
+                            </button>
+                        </div>
+
+                        <!-- RESULT CONTAINER (HIDDEN UNTIL SCAN) -->
+                        <div id="resultContainer" class="result-container hidden">
+
+                            <!-- DETECTED PLATE CARD -->
+                            <div class="plate-result-banner">
+                                <div class="ocr-crop-box">
+                                    <img id="resultPlateImg" src="" alt="OCR Capture">
+                                    <div class="ocr-tag" id="resultOcrTag">OCR DETECTED</div>
+                                </div>
+                                <div class="plate-details">
+                                    <div class="plate-number-box mono-font" id="resultPlateNumber">-- ---- ----</div>
+                                    <div class="confidence-text" id="resultConfidence"><i
+                                            class="fa-solid fa-microchip"></i> Confidence: --</div>
+                                </div>
+                            </div>
+
+                            <!-- COMPOSITE SCORE BANNER -->
+                            <div class="composite-score-banner">
+                                <div>
+                                    <span class="composite-label">COMPOSITE DEVIATION SCORE</span>
+                                    <div id="compositeScoreVal" class="mono-font composite-value">100.0%</div>
+                                </div>
+                                <div id="compositeFormulaBadge" class="badge badge-neutral composite-formula">
+                                    W:35% | A:20% | V:15% | L:10% | H:10% | Wd:10%
+                                </div>
+                            </div>
+
+                            <!-- VEHICLE SPECS GRID -->
+                            <div class="specs-grid">
+                                <div class="spec-card">
+                                    <span class="spec-label">MODEL NAME</span>
+                                    <span class="spec-value" id="resModel">--</span>
+                                </div>
+                                <div class="spec-card">
+                                    <span class="spec-label">REGISTERED OWNER</span>
+                                    <span class="spec-value" id="resOwner">--</span>
+                                </div>
+                                <div class="spec-card">
+                                    <span class="spec-label">RTO CAPACITY (GVW)</span>
+                                    <span class="spec-value mono-font highlight-val" id="resCapacity">-- kg</span>
+                                </div>
+                                <div class="spec-card">
+                                    <span class="spec-label">REGISTERED SPEC (L×W×H)</span>
+                                    <span class="spec-value mono-font" id="resDimensions">--</span>
+                                </div>
+                            </div>
+
+                            <!-- MULTI-SENSOR DEVIATION BREAKDOWN GRID -->
+                            <div class="sensor-readings-box">
+                                <h4 class="sensor-readings-title"><i class="fa-solid fa-microchip"></i> MULTI-PARAMETER
+                                    SENSOR READINGS</h4>
+                                <div class="sensor-readings-grid">
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">Weight (WIM)</div>
+                                        <div id="sensorWeight" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">Axle Count</div>
+                                        <div id="sensorAxles" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">LiDAR Length</div>
+                                        <div id="sensorLength" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">IR Curtain Height</div>
+                                        <div id="sensorHeight" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">Volume (m³)</div>
+                                        <div id="sensorVolume" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                    <div class="sensor-reading-card">
+                                        <div class="sensor-reading-label">CNN Shape Match</div>
+                                        <div id="sensorShapeMatch" class="mono-font sensor-reading-val">--</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- WEIGHT & LOAD PERCENTAGE METER -->
+                            <div class="weight-meter-box mt-16">
+                                <div class="meter-header">
+                                    <span>WEIGHBRIDGE AUDIT</span>
+                                    <span id="resLoadPct" class="meter-pct mono-font">0.0%</span>
+                                </div>
+                                <div class="meter-bar-bg">
+                                    <div id="meterBarFill" class="meter-bar-fill" style="width: 0%;"></div>
+                                    <div class="meter-threshold-line" title="100% Capacity Threshold"></div>
+                                </div>
+                                <div class="meter-footer">
+                                    <span>Actual Weight: <strong class="mono-font" id="resActualWeight">0
+                                            kg</strong></span>
+                                    <span>Certified: <strong class="mono-font" id="resCertifiedWeight">0
+                                            kg</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- CLASSIFICATION STATUS CARD -->
+                            <div id="classificationCard" class="classification-card neutral mt-16">
+                                <div class="class-icon" id="classIcon"><i class="fa-solid fa-circle-info"></i></div>
+                                <div>
+                                    <h3 id="classTitle">PENDING AUDIT</h3>
+                                    <p id="classDesc">Load status will display upon scanning.</p>
+                                </div>
+                            </div>
+
+                            <!-- CHALLAN ALERT BOX (IF OVERLOADED OR MODIFIED) -->
+                            <div id="challanAlertBox" class="challan-alert-box hidden mt-16">
+                                <div class="challan-alert-header">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>AUTOMATED CHALLAN ISSUED</span>
+                                </div>
+                                <div class="challan-alert-body">
+                                    <div class="challan-row">
+                                        <span>Offense Level:</span>
+                                        <strong id="chOffense">--</strong>
+                                    </div>
+                                    <div class="challan-row">
+                                        <span>Penalty Amount:</span>
+                                        <strong class="price-tag mono-font" id="chFine">₹0</strong>
+                                    </div>
+                                    <div class="challan-row">
+                                        <span>Challan Status:</span>
+                                        <span id="chStatus" class="badge badge-warning">PENDING RTO</span>
+                                    </div>
+                                    <div class="challan-row">
+                                        <span>SMS Alert Status:</span>
+                                        <span id="chSms" class="sms-badge"><i class="fa-solid fa-paper-plane"></i>
+                                            DISPATCHED</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: TOLL GATE DASHBOARD ==================== -->
+        <section id="liveDashboardTab" class="tab-content">
+
+            <!-- LIVE TOLL LANES OVERVIEW GRID (Populated from Live Scans) -->
+            <div class="lanes-grid" id="lanesOverviewGrid">
+                <div class="lane-card lane-green">
+                    <div class="lane-card-top">
+                        <span class="lane-title">LANE 01 — COMPLIANT CLEAR</span>
+                        <span class="badge badge-success lane-badge"><i class="fa-solid fa-circle-check"></i>
+                            OPEN</span>
+                    </div>
+                    <div class="lane-sensor">Active Sensor: <strong>WIM Scale + OCR</strong></div>
+                    <div class="lane-meta">
+                        <span>Cleared Scans: <strong class="lane-val-yellow" id="laneCompliantCount">0</strong></span>
+                        <span>Barrier: <strong class="lane-val-green">AUTO-PASS</strong></span>
+                    </div>
+                </div>
+
+                <div class="lane-card lane-yellow">
+                    <div class="lane-card-top">
+                        <span class="lane-title">LANE 02 — HEAVY WEIGHBRIDGE</span>
+                        <span class="badge badge-warning lane-badge"><i class="fa-solid fa-weight-scale"></i>
+                            MONITORING</span>
+                    </div>
+                    <div class="lane-sensor">Active Sensor: <strong>LiDAR + IR Height + WIM</strong></div>
+                    <div class="lane-meta">
+                        <span>Moderate Load: <strong class="lane-val-yellow" id="laneModerateCount">0</strong></span>
+                        <span>Scale Status: <strong class="lane-val-yellow">ACTIVE</strong></span>
+                    </div>
+                </div>
+
+                <div class="lane-card lane-red">
+                    <div class="lane-card-top">
+                        <span class="lane-title">LANE 03 — ENFORCEMENT BAY</span>
+                        <span class="badge badge-danger lane-badge"><i class="fa-solid fa-hand"></i> HOLD BAY</span>
+                    </div>
+                    <div class="lane-sensor">Active Sensor: <strong>Full 6-D Multi-Parameter</strong></div>
+                    <div class="lane-meta">
+                        <span>Latest Flagged: <strong class="mono-font lane-val-red"
+                                id="laneLatestFlagged">None</strong></span>
+                        <span>Violations: <strong class="lane-val-red" id="laneViolationCount">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="lane-card lane-green">
+                    <div class="lane-card-top">
+                        <span class="lane-title">LANE 04 — ODC / RE-CHECK</span>
+                        <span class="badge badge-neutral lane-badge"><i class="fa-solid fa-flag"></i> REVIEW</span>
+                    </div>
+                    <div class="lane-sensor">Active Sensor: <strong>High-Clearance LiDAR</strong></div>
+                    <div class="lane-meta">
+                        <span>Flagged Re-check: <strong class="lane-val-yellow" id="laneRecheckCount">0</strong></span>
+                        <span>Total Feed: <strong class="lane-val-green" id="laneTotalCount">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel card-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-table-cells"></i> TOLL LANE LIVE MULTI-PARAMETER STREAM</h2>
+                    <div class="panel-actions">
+                        <button id="refreshLiveDashboardBtn" type="button" class="btn btn-secondary btn-sm"><i
+                                class="fa-solid fa-rotate"></i> Refresh Feeds</button>
+                    </div>
+                </div>
+                <div class="panel-body p-0">
+                    <div class="legend-bar">
+                        <div class="legend-items">
+                            <span><span class="dot dot-green"></span> Green = Compliant</span>
+                            <span><span class="dot dot-yellow"></span> Amber = Moderate</span>
+                            <span><span class="dot dot-red"></span> Red = Overload / Modification Flag</span>
+                        </div>
+                        <div class="sync-status" id="liveSyncStatus"><i class="fa-solid fa-clock"></i> Synced: --</div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table" id="tollDashboardTable">
+                            <thead>
+                                <tr>
+                                    <th>PLATE NUMBER</th>
+                                    <th>WEIGHT %</th>
+                                    <th>AXLE %</th>
+                                    <th>LENGTH %</th>
+                                    <th>HEIGHT %</th>
+                                    <th>VOLUME %</th>
+                                    <th>COMPOSITE SCORE</th>
+                                    <th>CLASSIFICATION</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tollDashboardTbody">
+                                <tr>
+                                    <td colspan="9" class="table-loading"><i class="fa-solid fa-spinner fa-spin"></i>
+                                        Fetching live toll gate sensor feeds...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: RTO ENFORCEMENT DASHBOARD ==================== -->
+        <section id="rtoTab" class="tab-content">
+
+            <!-- STATS SUMMARY BAR -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="fa-solid fa-truck-moving"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">TOTAL SCANNED TODAY (UTC)</span>
+                        <span class="stat-value mono-font" id="statScanned">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-orange"><i class="fa-solid fa-weight-hanging"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">OVERLOADS FLAGGED</span>
+                        <span class="stat-value mono-font" id="statOverloads">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-yellow"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">ACTIVE CHALLANS</span>
+                        <span class="stat-value mono-font" id="statChallans">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-red"><i class="fa-solid fa-handcuffs"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">SEIZURE ORDERS INITIATED</span>
+                        <span class="stat-value mono-font" id="statSeizures">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHALLANS ENFORCEMENT TABLE PANEL -->
+            <div class="panel card-panel mt-20">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-table-list"></i> RTO ENFORCEMENT &amp; VERIFICATION REGISTRY</h2>
+
+                    <!-- TABLE FILTERS -->
+                    <div class="filter-group">
+                        <label for="statusFilter">Status:</label>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Challans</option>
+                            <option value="pending_rto_verification">Pending RTO Verification</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="escalated">Escalated (Repeat Offender)</option>
+                            <option value="seizure_ordered">Seizure Ordered</option>
+                            <option value="dismissed">Dismissed (False Positive)</option>
+                        </select>
+                        <button id="refreshTableBtn" type="button" class="btn btn-secondary btn-sm"><i
+                                class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+
+                <div class="panel-body p-0">
+                    <div class="table-responsive">
+                        <table class="data-table" id="challansTable">
+                            <thead>
+                                <tr>
+                                    <th>CHALLAN ID</th>
+                                    <th>VEHICLE PLATE</th>
+                                    <th>MODEL</th>
+                                    <th>WEIGHBRIDGE AUDIT</th>
+                                    <th>OFFENSE</th>
+                                    <th>PENALTY</th>
+                                    <th>STATUS</th>
+                                    <th>TIMESTAMP</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="challansTbody">
+                                <tr>
+                                    <td colspan="9" class="table-loading"><i class="fa-solid fa-spinner fa-spin"></i>
+                                        Fetching RTO records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 4: VEHICLE REGISTRATION & MANAGEMENT ==================== -->
+        <section id="vehiclesTab" class="tab-content">
+            <div class="panel card-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-truck"></i> REGISTERED COMMERCIAL FLEET DATABASE</h2>
+                    <div class="filter-group">
+                        <input type="text" id="vehicleSearchInput" class="text-input search-input"
+                            placeholder="Search plate, model, or owner...">
+                        <button id="openRegisterVehicleBtn" type="button" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-plus"></i> Register Vehicle
+                        </button>
+                        <button id="refreshVehiclesBtn" type="button" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-rotate"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-body p-0">
+                    <div class="table-responsive">
+                        <table class="data-table" id="vehiclesTable">
+                            <thead>
+                                <tr>
+                                    <th>PLATE NUMBER</th>
+                                    <th>MODEL &amp; MAKER</th>
+                                    <th>GVW CAPACITY</th>
+                                    <th>SPECS (L×W×H / AXLES)</th>
+                                    <th>OWNER &amp; PHONE</th>
+                                    <th>VIOLATIONS</th>
+                                    <th>STATUS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehiclesTbody">
+                                <tr>
+                                    <td colspan="8" class="table-loading"><i class="fa-solid fa-spinner fa-spin"></i>
+                                        Loading registered vehicles...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- VEHICLE HISTORY MODAL -->
+    <div id="vehicleModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-truck"></i> VEHICLE AUDIT DOSSIER</h3>
+                <button id="closeModalBtn" type="button" class="close-modal-btn" aria-label="Close modal"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="modal-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading vehicle dossier...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER / EDIT VEHICLE MODAL -->
+    <div id="vehicleFormModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="vehicleFormTitle"><i class="fa-solid fa-plus"></i> REGISTER NEW VEHICLE</h3>
+                <button id="closeVehicleFormBtn" type="button" class="close-modal-btn"
+                    aria-label="Close vehicle form"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="vehicleForm">
+                    <input type="hidden" id="vfMode" value="create">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="vfPlate">License Plate Number *</label>
+                            <input type="text" id="vfPlate" class="text-input mono-font"
+                                placeholder="e.g. MH 20 BT 4471" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfCapacity">Certified GVW Capacity (kg) *</label>
+                            <input type="number" id="vfCapacity" class="text-input mono-font" min="1000" max="150000"
+                                placeholder="e.g. 35000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfModel">Model Name *</label>
+                            <input type="text" id="vfModel" class="text-input" placeholder="e.g. Tata Signa 5530.S"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfManufacturer">Manufacturer *</label>
+                            <input type="text" id="vfManufacturer" class="text-input" placeholder="e.g. Tata Motors"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfOwner">Registered Owner *</label>
+                            <input type="text" id="vfOwner" class="text-input"
+                                placeholder="e.g. Ramesh Logistics Pvt Ltd" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfPhone">Owner Phone *</label>
+                            <input type="text" id="vfPhone" class="text-input mono-font"
+                                placeholder="e.g. +919820112233" required>
+                        </div>
+                    </div>
+                    <div class="form-grid-4">
+                        <div class="form-group">
+                            <label for="vfLength">Length (mm)</label>
+                            <input type="number" id="vfLength" class="text-input mono-font" min="2000" max="30000"
+                                value="10500" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfWidth">Width (mm)</label>
+                            <input type="number" id="vfWidth" class="text-input mono-font" min="1000" max="5000"
+                                value="2500" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfHeight">Height (mm)</label>
+                            <input type="number" id="vfHeight" class="text-input mono-font" min="1000" max="6000"
+                                value="3800" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vfAxles">Axles</label>
+                            <input type="number" id="vfAxles" class="text-input mono-font" min="2" max="12" value="3"
+                                required>
+                        </div>
+                    </div>
+                    <button type="submit" id="vfSubmitBtn" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-floppy-disk"></i> SAVE VEHICLE RECORD
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+# Python / Virtual Environments
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets & Local Env
+.env
+backend/.env
+
+# Local Runtime Data & Uploads
+backend/loadtrack.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+*.xlsx
+*.csv
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
